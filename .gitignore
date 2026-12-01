@@ -4,4 +4,4 @@ __pycache__/
 .pytest_cache/
 .venv/
 eval/results.json
-eval/generation_results.json
+eval/generation_results.json.vscode/
