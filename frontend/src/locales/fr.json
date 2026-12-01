@@ -1,0 +1,26 @@
+{
+  "title": "RagCite",
+  "tagline": "Posez une question sur Axelys, Mitacs ou le Fonds de recherche du Québec. Chaque réponse cite ses sources.",
+  "language": "Langue de l'interface",
+  "questionLabel": "Votre question",
+  "questionHint": "Entre 3 et 1 000 caractères.",
+  "placeholder": "Ex. : Combien de temps dure un stage Mitacs Accélération?",
+  "submit": "Poser la question",
+  "loading": "Recherche des sources et rédaction de la réponse…",
+  "error": "La réponse n'a pas pu être obtenue. Vérifiez que l'API tourne sur le port 8000, puis réessayez.",
+  "tooShort": "La question doit contenir au moins 3 caractères.",
+  "answer": "Réponse",
+  "sources": "Sources",
+  "noSources": "Aucune source.",
+  "cited": "citée",
+  "score": "score",
+  "timing": "Recherche : {{retrieval}} ms · Rédaction : {{generation}} ms",
+  "sourceLink": "Aller à la source {{n}}",
+  "modes": {
+    "llm": "Réponse rédigée par le LLM, appuyée sur les sources",
+    "extractive": "Extraits des sources (aucun LLM configuré)",
+    "extractive_fallback": "Extraits des sources (le LLM n'a pas répondu)",
+    "extractive_guard": "Extraits des sources (la réponse du LLM ne citait pas de source valable)",
+    "none": "Aucune source pertinente trouvée"
+  }
+}
