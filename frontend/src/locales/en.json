@@ -1,0 +1,26 @@
+{
+  "title": "RagCite",
+  "tagline": "Ask a question about research and innovation in Quebec: Mila, IVADO, Mitacs, the FRQ and more. Every answer cites its sources.",
+  "language": "Interface language",
+  "questionLabel": "Your question",
+  "questionHint": "Between 3 and 1,000 characters.",
+  "placeholder": "E.g.: How long does a Mitacs Accelerate internship last?",
+  "submit": "Ask",
+  "loading": "Searching the sources and writing the answer…",
+  "error": "The answer could not be retrieved. Check that the API is running on port 8000, then try again.",
+  "tooShort": "The question must contain at least 3 characters.",
+  "answer": "Answer",
+  "sources": "Sources",
+  "noSources": "No sources.",
+  "cited": "cited",
+  "score": "score",
+  "timing": "Search: {{retrieval}} ms · Writing: {{generation}} ms",
+  "sourceLink": "Go to source {{n}}",
+  "modes": {
+    "llm": "Answer written by the LLM, grounded in the sources",
+    "extractive": "Excerpts from the sources (no LLM configured)",
+    "extractive_fallback": "Excerpts from the sources (the LLM did not respond)",
+    "extractive_guard": "Excerpts from the sources (the LLM answer did not cite a valid source)",
+    "none": "No relevant source found"
+  }
+}
