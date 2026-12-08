@@ -281,6 +281,16 @@ Fargate and the load balancer, which are billed by the hour even without traffic
 This deployment is a demonstration: in production, the database would be private and the password stored in AWS
 Secrets Manager.
 
+## Kubernetes, GitOps and EKS
+
+The same service also runs on Kubernetes, with the same manifests locally and on AWS:
+
+- **Kubernetes** (`k8s/`): PostgreSQL StatefulSet with persistent storage, idempotent init Job, multi-replica API with zero-downtime rolling updates, non-root containers, model warm-up at startup (first request: from 5.9 s to under 50 ms).
+- **GitOps with Argo CD** (`argocd/`): a commit to `k8s/` rolls out to the cluster, and manual drift is reverted automatically.
+- **EKS with Terraform** (`terraform/`, `deploy/eks/`): VPC, Spot node, EBS CSI driver with IRSA (temporary STS credentials), ECR with vulnerability scanning, documented FinOps choices.
+
+Details and incidents solved (in French): [k8s/README.md](k8s/README.md) and [terraform/README.md](terraform/README.md).
+
 ## License
 
 Code under the MIT license (see [LICENSE](LICENSE)). The documents in `data/docs` summarize public pages, each cited

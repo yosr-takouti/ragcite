@@ -271,6 +271,16 @@ Ce montant n'inclut pas de LLM : en ligne, l'API répond en mode extractif. Plus
 
 Ce déploiement est une démonstration : en production, la base serait privée et le mot de passe stocké dans AWS Secrets Manager.
 
+## Kubernetes, GitOps et EKS
+
+Le même service tourne aussi sur Kubernetes, avec les mêmes manifestes en local et sur AWS :
+
+- **Kubernetes** (`k8s/`) : PostgreSQL en StatefulSet avec disque persistant, Job d'initialisation idempotent, API à plusieurs copies avec mise à jour sans coupure, conteneurs non root, préchauffage du modèle au démarrage (première requête : de 5,9 s à moins de 50 ms).
+- **GitOps avec Argo CD** (`argocd/`) : un commit dans `k8s/` est appliqué au cluster, et un changement manuel est annulé automatiquement.
+- **EKS avec Terraform** (`terraform/`, `deploy/eks/`) : VPC, nœud Spot, pilote EBS avec IRSA (identifiants temporaires par STS), registre ECR avec analyse de vulnérabilités, choix FinOps documentés.
+
+Détails et incidents résolus : [k8s/README.md](k8s/README.md) et [terraform/README.md](terraform/README.md).
+
 ## Licence
 
 Code sous licence MIT (voir [LICENSE](LICENSE)). Les documents de `data/docs` résument des pages publiques, citées en
