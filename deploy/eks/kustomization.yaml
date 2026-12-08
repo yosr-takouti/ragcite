@@ -1,0 +1,28 @@
+# Variante EKS : reprend k8s/ tel quel et ne change que ce qui diffère du local.
+# Déploiement : kubectl apply -k deploy/eks/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../k8s
+images:
+  # Sur EKS, l'image vient d'ECR (les nœuds ne voient pas les images de votre ordinateur).
+  - name: ragcite
+    newName: 308454619038.dkr.ecr.us-east-2.amazonaws.com/ragcite
+    newTag: "0.1.1"
+patches:
+  # FinOps : pas d'équilibreur de charge AWS pour un laboratoire, accès par port-forward.
+  - target:
+      kind: Service
+      name: ragcite-api
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: ClusterIP
+  # FinOps : 2 copies sur un nœud de 4 Go. Le local en garde 3.
+  - target:
+      kind: Deployment
+      name: ragcite-api
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2

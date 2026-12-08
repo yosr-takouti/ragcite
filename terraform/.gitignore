@@ -1,0 +1,7 @@
+# État Terraform : contient des identifiants de ressources, ne jamais le versionner.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+# .terraform.lock.hcl est versionné : il fige les versions des fournisseurs.
