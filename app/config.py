@@ -12,7 +12,7 @@ QUERY_PREFIX = os.getenv("QUERY_PREFIX", "query: ")
 PASSAGE_PREFIX = os.getenv("PASSAGE_PREFIX", "passage: ")
 
 # Tout fournisseur compatible avec l'API OpenAI : OpenAI, Azure OpenAI, ou un modèle local via Ollama
-# (ex. LLM_BASE_URL=http://localhost:11434/v1, LLM_MODEL=llama3.1) pour l'hébergement souverain.
+# (ex. LLM_BASE_URL=http://localhost:11434/v1, LLM_MODEL=llama3.2:3b) pour l'hébergement souverain.
 LLM_BASE_URL = os.getenv("LLM_BASE_URL")  # None = API OpenAI par défaut
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")  # vide = mode extractif, sans LLM
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")

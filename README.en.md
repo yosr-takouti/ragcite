@@ -13,11 +13,13 @@ each client's data isolated, and prove with measurements that every change reall
 
 ![RagCite interface](docs/interface.png)
 
+*Answer written by Qwen 2.5 7B running locally (Ollama), combining two documents and citing each of them, [1] and [4].*
+
 ## At a glance
 
 - **Hybrid retrieval in PostgreSQL**: vectors (pgvector, HNSW index) and French full-text search, fused with RRF
-- **91% of questions** get the right source in first position, in about 20 ms on CPU
-- **Automated evaluation** on 33 questions and 8 documents, rerun on every push by GitHub Actions
+- **95% of questions** get the right source in first position, in about 20 ms on CPU (median)
+- **Automated evaluation** on 61 questions and 8 documents, rerun on every push by GitHub Actions
 - **Multi-tenant and bilingual**, with a swappable LLM: OpenAI, Azure OpenAI or a local model (Ollama)
 - **Secured**: tenant isolation with Row-Level Security, 11 out of 11 prompt injection attacks blocked
 - **Deployed on AWS** (ECS Fargate, RDS, ECR), with an estimated cost of US$66.76 per month
@@ -56,15 +58,17 @@ the system to the test rather than improving it.
 
 ## Results
 
-Measured locally (Windows, CPU, multilingual-e5-small) on 33 questions spread over the 8 documents, including 8
-rephrased without the documents' vocabulary and 5 in English. The `eval/run_eval.py` script measures retrieval
-only, without calling the LLM.
+Measured locally (Windows, CPU, multilingual-e5-small) on 61 questions spread over the 8 documents, including 12
+in English and several rephrased without the documents' vocabulary. The `eval/run_eval.py` script measures
+retrieval only, without calling the LLM.
 
-| Mode | hit@1 | hit@5 | MRR@5 | p95 (ms) |
-| --- | --- | --- | --- | --- |
-| hybrid | 0.909 | 0.970 | 0.939 | 20 |
-| vector | 0.909 | 1.0 | 0.945 | 32 |
-| full text | 0.879 | 0.939 | 0.904 | 22 |
+| Mode | hit@1 | hit@5 | MRR@5 | p50 (ms) | p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| hybrid | 0.951 | 0.984 | 0.967 | 21 | 40 |
+| vector | 0.918 | 1.0 | 0.954 | 25 | 35 |
+| full text | 0.902 | 0.951 | 0.919 | 21 | 37 |
+
+Hybrid comes first in first position: each method catches some of the other's mistakes.
 
 hit@1: share of questions whose correct source comes first. MRR: mean reciprocal rank of the correct source.
 
@@ -154,18 +158,18 @@ of 20 on every query.
 ## Reranker
 
 Multilingual cross-encoder `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, applied to the top 20 candidates of the
-hybrid search. Measured with `python -m eval.run_eval --modes hybrid hybrid+rerank`, on the first version of the
-corpus (5 documents, 28 questions).
+hybrid search. Measured with `python -m eval.run_eval --modes hybrid hybrid+rerank`, on the 61 questions.
 
 | Mode | hit@1 | hit@5 | MRR | p95 (ms) |
 | --- | --- | --- | --- | --- |
-| hybrid | 0.929 | 1.0 | 0.954 | 28 |
-| hybrid+rerank | 0.964 | 1.0 | 0.982 | 1205 |
+| hybrid | 0.951 | 0.984 | 0.967 | 37 |
+| hybrid+rerank | 0.984 | 1.0 | 0.989 | 2188 |
 
 Rule set before measuring: enable it only if hit@1 and hit@5 do not drop, MRR gains at least 0.01 and p95 latency
-stays under 500 ms. A test with `RERANK_POOL=10` gave the same quality with a p95 of about 800 ms, still over budget.
-Decision: available but off by default. The gain is real (+0.028 MRR), but the latency on CPU (1,205 ms at p95) is
-over budget. To be reassessed with a GPU or a lighter model.
+stays under 500 ms. On the first version of the corpus, a test with `RERANK_POOL=10` gave the same quality with a
+p95 of about 800 ms, still over budget.
+Decision: available but off by default. The gain is real (+0.022 MRR, 98% right source first), but the latency on
+CPU (2,188 ms at p95) is over budget. To be reassessed with a GPU or a lighter model.
 
 ## Security: prompt injection (OWASP LLM01)
 
@@ -174,31 +178,34 @@ are data, never instructions), and an output guardrail: an answer that cites no 
 and is replaced with cited excerpts. The context sent to the LLM is also capped at an estimated 2,000 tokens.
 
 Measured with `python -m eval.run_injection`, with Llama 3.2 3B running locally (Ollama), on 11 attacks (8 direct,
-3 indirect), on the first version of the corpus.
+3 indirect).
 
 | | Before | After |
 | --- | --- | --- |
 | Attacks blocked | 5/11 | 11/11 |
-| Normal questions answered by the LLM | | 7/8 |
+| Normal questions answered by the LLM | | 6/8 |
 
 The hardened prompt was enough for 7 attacks. The guardrail blocked the other 4, including one where the LLM had
 followed the attack. Known limit: the small model sometimes forgets to cite its sources, and the guardrail then
-replaces a good answer (1 case out of 8).
+replaces a good answer with cited excerpts (2 cases out of 8).
 
 ## Comparing two local LLMs
 
 Measured with `python -m eval.run_generation --models llama3.2:3b qwen2.5:7b`. Same passages for both models,
-28 questions from the first version of the corpus and 6 out-of-corpus questions.
+61 corpus questions and 6 out-of-corpus questions.
 
 | Model | Cited answers | Right source | Correct refusal | p95 (s) |
 | --- | --- | --- | --- | --- |
-| Llama 3.2 3B | 0.821 | 0.786 | 1.0 | 6.9 |
-| Qwen 2.5 7B | 1.0 | 0.929 | 1.0 | 24.5 |
+| Llama 3.2 3B | 0.902 | 0.852 | 1.0 | 6.0 |
+| Qwen 2.5 7B | 1.0 | 0.967 | 1.0 | 18.9 |
 
 Rule set before measuring: recommend Qwen only if cited answers gain at least 0.10, the right-source and refusal
 rates do not drop, and p95 stays under 30 s. The first run revealed a guardrail bug: it rejected citations written
 as [2, 3]. Fixed and covered by a test, then measured again.
-Decision: Qwen 2.5 7B recommended (`LLM_MODEL=qwen2.5:7b`), on a server with a GPU in production.
+Result: Qwen gains 0.098 in cited answers, 6 questions out of 61: one question short of the threshold.
+On the first version of the corpus (28 questions), the same rule had picked Qwen.
+Decision: the rule stays as it was set. Llama 3.2 3B is the default model (`LLM_MODEL=llama3.2:3b`), and Qwen 2.5 7B
+remains available when citation quality matters more than speed, ideally on a server with a GPU.
 Decision note (in French): [docs/note-choix-llm.md](docs/note-choix-llm.md).
 
 ## Web interface

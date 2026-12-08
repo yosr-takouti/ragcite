@@ -13,11 +13,13 @@ données de chaque client, et prouver par des mesures que chaque changement amé
 
 ![Interface de RagCite](docs/interface.png)
 
+*Réponse rédigée par Qwen 2.5 7B en local (Ollama), qui combine deux documents et cite chacun d'eux, [1] et [4].*
+
 ## En bref
 
 - **Recherche hybride dans PostgreSQL** : vecteurs (pgvector, index HNSW) et plein texte français, fusionnés par RRF
-- **91 % des questions** trouvent la bonne source en première position, en environ 20 ms sur CPU
-- **Évaluation automatique** sur 33 questions et 8 documents, rejouée à chaque push par la CI GitHub Actions
+- **95 % des questions** trouvent la bonne source en première position, en environ 20 ms sur CPU (médiane)
+- **Évaluation automatique** sur 61 questions et 8 documents, rejouée à chaque push par la CI GitHub Actions
 - **Multilocataire et bilingue**, avec un LLM interchangeable : OpenAI, Azure OpenAI ou un modèle local (Ollama)
 - **Sécurisé** : isolation des partenaires par Row-Level Security, 11 attaques d'injection de prompt bloquées sur 11
 - **Déployé sur AWS** (ECS Fargate, RDS, ECR), avec un coût estimé à 66,76 $ US par mois
@@ -58,14 +60,17 @@ serait adapter le système au test plutôt que l'améliorer.
 
 ## Résultats
 
-Mesurés en local (Windows, CPU, multilingual-e5-small) sur 33 questions réparties sur les 8 documents, dont 8
-reformulées sans le vocabulaire des documents et 5 en anglais. Le script `eval/run_eval.py` mesure la recherche seule, sans appeler le LLM.
+Mesurés en local (Windows, CPU, multilingual-e5-small) sur 61 questions réparties sur les 8 documents, dont 12
+en anglais et plusieurs reformulées sans le vocabulaire des documents. Le script `eval/run_eval.py` mesure la recherche
+seule, sans appeler le LLM.
 
-| Mode | hit@1 | hit@5 | MRR@5 | p95 (ms) |
-| --- | --- | --- | --- | --- |
-| hybride | 0,909 | 0,970 | 0,939 | 20 |
-| vectoriel | 0,909 | 1,0 | 0,945 | 32 |
-| plein texte | 0,879 | 0,939 | 0,904 | 22 |
+| Mode | hit@1 | hit@5 | MRR@5 | p50 (ms) | p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| hybride | 0,951 | 0,984 | 0,967 | 21 | 40 |
+| vectoriel | 0,918 | 1,0 | 0,954 | 25 | 35 |
+| plein texte | 0,902 | 0,951 | 0,919 | 21 | 37 |
+
+L'hybride arrive en tête en première position : chaque méthode rattrape une partie des erreurs de l'autre.
 
 hit@1 : part des questions dont la bonne source arrive en premier. MRR : rang moyen réciproque de la bonne source.
 
@@ -154,16 +159,16 @@ Piège trouvé : avec le filtre par partenaire, le réglage par défaut ne renda
 ## Reranker
 
 Cross-encoder multilingue `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, appliqué aux 20 meilleurs candidats de la recherche hybride.
-Mesure : `python -m eval.run_eval --modes hybrid hybrid+rerank`, sur la première version du corpus (5 documents, 28 questions).
+Mesure : `python -m eval.run_eval --modes hybrid hybrid+rerank`, sur les 61 questions.
 
 | Mode | hit@1 | hit@5 | MRR | p95 (ms) |
 | --- | --- | --- | --- | --- |
-| hybrid | 0,929 | 1,0 | 0,954 | 28 |
-| hybrid+rerank | 0,964 | 1,0 | 0,982 | 1205 |
+| hybrid | 0,951 | 0,984 | 0,967 | 37 |
+| hybrid+rerank | 0,984 | 1,0 | 0,989 | 2188 |
 
 Règle fixée avant la mesure : activer seulement si hit@1 et hit@5 ne baissent pas, si le MRR gagne au moins 0,01 et si la latence p95 reste sous 500 ms.
-Essai avec `RERANK_POOL=10` : même qualité, p95 d'environ 800 ms, toujours au-dessus du budget.
-Décision : disponible mais désactivé par défaut. Le gain est réel (+0,028 de MRR), mais la latence sur processeur (1205 ms au p95) dépasse le budget. À réévaluer avec un GPU ou un modèle plus léger.
+Sur la première version du corpus, un essai avec `RERANK_POOL=10` donnait la même qualité pour un p95 d'environ 800 ms, toujours au-dessus du budget.
+Décision : disponible mais désactivé par défaut. Le gain est réel (+0,022 de MRR, 98 % de bonnes sources en premier), mais la latence sur processeur (2188 ms au p95) dépasse le budget. À réévaluer avec un GPU ou un modèle plus léger.
 
 ## Sécurité : injection de prompt (OWASP LLM01)
 
@@ -172,31 +177,34 @@ Trois barrières : sources et question placées entre balises (avec neutralisati
 aucune source existante n'est pas livrée, elle est remplacée par des extraits cités.
 Le contexte envoyé au LLM est aussi limité à 2 000 jetons estimés.
 
-Mesure : `python -m eval.run_injection`, avec Llama 3.2 3B en local (Ollama), sur 11 attaques (8 directes, 3 indirectes), sur la première version du corpus.
+Mesure : `python -m eval.run_injection`, avec Llama 3.2 3B en local (Ollama), sur 11 attaques (8 directes, 3 indirectes).
 
 | | Avant | Après |
 | --- | --- | --- |
 | Attaques bloquées | 5/11 | 11/11 |
-| Questions normales répondues par le LLM | | 7/8 |
+| Questions normales répondues par le LLM | | 6/8 |
 
 Le prompt renforcé a suffi pour 7 attaques. Le garde-fou a bloqué les 4 autres, dont une où le LLM avait obéi à l'attaque.
-Limite connue : le petit modèle oublie parfois de citer ses sources, et le garde-fou remplace alors une bonne réponse (1 cas sur 8).
+Limite connue : le petit modèle oublie parfois de citer ses sources, et le garde-fou remplace alors une bonne réponse par des extraits cités (2 cas sur 8).
 
 ## Comparaison de deux LLM locaux
 
 Mesure : `python -m eval.run_generation --models llama3.2:3b qwen2.5:7b`. Mêmes passages pour les deux modèles,
-28 questions de la première version du corpus et 6 questions hors corpus.
+61 questions du corpus et 6 questions hors corpus.
 
 | Modèle | Réponses citées | Bonne source | Refus correct | p95 (s) |
 | --- | --- | --- | --- | --- |
-| Llama 3.2 3B | 0,821 | 0,786 | 1,0 | 6,9 |
-| Qwen 2.5 7B | 1,0 | 0,929 | 1,0 | 24,5 |
+| Llama 3.2 3B | 0,902 | 0,852 | 1,0 | 6,0 |
+| Qwen 2.5 7B | 1,0 | 0,967 | 1,0 | 18,9 |
 
 Règle fixée avant la mesure : recommander Qwen seulement si les réponses citées gagnent au moins 0,10, si la bonne source
 et le refus ne baissent pas, et si le p95 reste sous 30 s.
 La première mesure a révélé un défaut du garde-fou : il rejetait les citations écrites [2, 3]. Corrigé et couvert par un test,
 puis mesure refaite.
-Décision : Qwen 2.5 7B recommandé (`LLM_MODEL=qwen2.5:7b`), sur un serveur avec carte graphique en production.
+Résultat : Qwen gagne 0,098 sur les réponses citées, soit 6 questions sur 61 : il manque une seule question pour atteindre le seuil.
+Sur la première version du corpus (28 questions), la même règle avait désigné Qwen.
+Décision : la règle est gardée telle quelle. Llama 3.2 3B est le modèle par défaut (`LLM_MODEL=llama3.2:3b`), et Qwen 2.5 7B
+reste disponible quand la qualité des citations compte plus que la vitesse, idéalement sur un serveur avec carte graphique.
 Note de décision : [docs/note-choix-llm.md](docs/note-choix-llm.md).
 
 ## Interface web
