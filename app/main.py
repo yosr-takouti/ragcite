@@ -10,12 +10,22 @@ from pydantic import BaseModel, Field
 from . import config
 from .generate import generate
 from .rag import MODES, cited_numbers, estimate_tokens, fit_to_budget
-from .store import connect, search
+from .store import connect, search, embed
+from contextlib import asynccontextmanager
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("ragcite")
 
-app = FastAPI(title="RagCite")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Charge le modèle d'embeddings avant d'accepter du trafic : la première question n'attend plus.
+    t0 = time.perf_counter()
+    embed(["préchauffage"], kind="query")
+    log.info(json.dumps({"event": "warmup", "ms": round((time.perf_counter() - t0) * 1000)}))
+    yield
+
+
+app = FastAPI(title="RagCite", lifespan=lifespan)
 
 
 class Question(BaseModel):

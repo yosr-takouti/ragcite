@@ -1,0 +1,36 @@
+# Schéma, RLS, mot de passe de ragcite_app et ingestion des documents (scripts/k8s_init.py).
+# Idempotent : on peut le supprimer et le relancer sans risque.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ragcite-init
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: ragcite:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "scripts/k8s_init.py"]
+          env:
+            - name: ADMIN_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragcite-db
+                  key: admin-password
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragcite-db
+                  key: app-password
+            - name: DATABASE_URL
+              value: postgresql://ragcite:$(ADMIN_DB_PASSWORD)@ragcite-db:5432/ragcite
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi

@@ -12,6 +12,9 @@ COPY app ./app
 COPY web ./web
 COPY eval ./eval
 COPY data ./data
+# Schéma SQL et script d'initialisation, utilisés par le Job Kubernetes (k8s/init-job.yaml).
+COPY db ./db
+COPY scripts ./scripts
 
 # Utilisateur non root (bonne pratique de sécurité).
 RUN useradd --create-home appuser && chown -R appuser /srv

@@ -1,0 +1,13 @@
+# Point d'entrée : kubectl apply -k k8s/  (ArgoCD lira ce même dossier à l'étape 2).
+# Les Secrets ne sont pas ici : ils sont créés à la main, voir k8s/README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ragcite
+resources:
+  - namespace.yaml
+  - db.yaml
+  - init-job.yaml
+  - api.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: ragcite

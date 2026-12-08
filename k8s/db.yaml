@@ -1,0 +1,68 @@
+# PostgreSQL + pgvector. StatefulSet : le pod garde son nom (ragcite-db-0) et son disque après un redémarrage.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ragcite-db
+  labels:
+    app: ragcite-db
+spec:
+  selector:
+    app: ragcite-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ragcite-db
+spec:
+  serviceName: ragcite-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ragcite-db
+  template:
+    metadata:
+      labels:
+        app: ragcite-db
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: ragcite
+            - name: POSTGRES_DB
+              value: ragcite
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragcite-db
+                  key: admin-password
+            # Sous-dossier : PostgreSQL refuse un point de montage qui contient déjà d'autres fichiers.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "ragcite"]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

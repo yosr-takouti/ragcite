@@ -1,0 +1,86 @@
+# API FastAPI + interface web. Elle se connecte avec ragcite_app (lecture seule, soumis à la RLS),
+# jamais avec le compte administrateur.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ragcite-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ragcite-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: ragcite-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: api
+          image: ragcite:0.1.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragcite-db
+                  key: app-password
+            - name: APP_DATABASE_URL
+              value: postgresql://ragcite_app:$(APP_DB_PASSWORD)@ragcite-db:5432/ragcite
+            # Facultatif : sans clé, l'API répond en mode extractif (sans LLM).
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ragcite-llm
+                  key: api-key
+                  optional: true
+            - name: LLM_MODEL
+              value: gpt-4o-mini
+          securityContext:
+            allowPrivilegeEscalation: false
+          # Le modèle d'embeddings se charge au démarrage : on laisse jusqu'à 2 minutes.
+          startupProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 24
+          # /health teste aussi la base : si elle tombe, le pod sort du Service sans être redémarré.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # La vivacité ne dépend que du processus : une panne de base ne doit pas faire redémarrer l'API en boucle.
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ragcite-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: ragcite-api
+  ports:
+    - port: 8080
+      targetPort: 8000
