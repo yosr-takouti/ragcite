@@ -6,7 +6,7 @@
 
 A bilingual (French and English) RAG assistant that answers questions about Quebec's research and innovation
 ecosystem and cites its sources.
-A personal project built in October and November 2026 to master, end to end, what a RAG system needs in
+A personal project built from October to December 2026 to master, end to end, what a RAG system needs in
 production: find the right information in documents, hand it to an LLM without letting it make things up, keep
 each client's data isolated, and prove with measurements that every change really improves the results.
 **Yosr Takouti** · AI/ML Engineer, M.A.Sc. from ÉTS (Montreal) [LinkedIn](https://linkedin.com/in/yosr-takouti)

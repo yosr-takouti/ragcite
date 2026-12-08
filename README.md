@@ -6,7 +6,7 @@
 
 Un assistant RAG bilingue (français et anglais) qui répond à des questions sur l'écosystème québécois de recherche
 et d'innovation en citant ses sources.
-Projet personnel réalisé en octobre et novembre 2026 pour maîtriser de bout en bout ce que demande un système RAG en
+Projet personnel réalisé d'octobre à décembre 2026 pour maîtriser de bout en bout ce que demande un système RAG en
 production : retrouver la bonne information dans des documents, la confier à un LLM sans qu'il invente, isoler les
 données de chaque client, et prouver par des mesures que chaque changement améliore vraiment les résultats.
 **Yosr Takouti** · Ingénieure IA/ML, M.Sc.A. de l'ÉTS (Montréal) [LinkedIn](https://linkedin.com/in/yosr-takouti)
