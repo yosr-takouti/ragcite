@@ -1,0 +1,27 @@
+# Application ArgoCD : surveille le dossier k8s/ du dépôt et l'applique au cluster.
+# Installation unique : kubectl apply -f argocd/ragcite-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ragcite
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yosr-takouti/ragcite.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ragcite
+  syncPolicy:
+    automated:
+      prune: true     # supprime du cluster ce qui a été retiré de Git
+      selfHeal: true  # annule les changements faits à la main avec kubectl
+  # Kubernetes complète le modèle de disque du StatefulSet avec des valeurs par défaut :
+  # sans cette exception, ArgoCD verrait une fausse différence en permanence.
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /spec/volumeClaimTemplates
