@@ -3,31 +3,59 @@
 {"question": "Quels instituts participent à la Stratégie pancanadienne en matière d'intelligence artificielle?", "expected_source": "01-mila.md"}
 {"question": "Where is Mila located in Montreal?", "expected_source": "01-mila.md"}
 {"question": "Quel institut montréalais réunit le plus de chercheurs en apprentissage profond au monde?", "expected_source": "01-mila.md"}
+{"question": "En quelle année Mila est-il devenu un organisme à but non lucratif?", "expected_source": "01-mila.md"}
+{"question": "Combien de partenaires industriels Mila compte-t-il?", "expected_source": "01-mila.md"}
+{"question": "How long is the Mila Ventures Venture Scientist Bootcamp?", "expected_source": "01-mila.md"}
 {"question": "Quelles universités font partie du consortium IVADO?", "expected_source": "02-ivado.md"}
 {"question": "Que veut dire une IA robuste, raisonnante et responsable?", "expected_source": "02-ivado.md"}
 {"question": "Combien le projet IAR3 a-t-il reçu du fonds Apogée Canada?", "expected_source": "02-ivado.md"}
 {"question": "Où peut-on suivre une formation sur le MLOps ou les grands modèles de langage au Québec?", "expected_source": "02-ivado.md"}
+{"question": "Qui dirige IVADO?", "expected_source": "02-ivado.md"}
+{"question": "Quels sont les quatre secteurs prioritaires du projet IAR3?", "expected_source": "02-ivado.md"}
+{"question": "How many researchers does the IVADO consortium bring together?", "expected_source": "02-ivado.md"}
+{"question": "Quel regroupement universitaire veut rendre l'IA capable d'expliquer ses décisions?", "expected_source": "02-ivado.md"}
 {"question": "Quel est le financement fédéral maximal accordé à Scale AI?", "expected_source": "03-scale-ai.md"}
 {"question": "Combien de projets Scale AI a-t-elle soutenus depuis 2019?", "expected_source": "03-scale-ai.md"}
 {"question": "Which industries does the Scale AI cluster bring together?", "expected_source": "03-scale-ai.md"}
 {"question": "Comment une jeune pousse peut-elle trouver un premier client pour sa solution d'IA logistique?", "expected_source": "03-scale-ai.md"}
+{"question": "En quelle année Scale AI a-t-elle été retenue parmi les supergrappes d'innovation?", "expected_source": "03-scale-ai.md"}
+{"question": "Combien d'investissements Scale AI a-t-elle annoncés en février 2023?", "expected_source": "03-scale-ai.md"}
+{"question": "Quels volets d'intervention Scale AI offre-t-elle aux PME?", "expected_source": "03-scale-ai.md"}
+{"question": "Which organization funds AI projects to make supply chains more resilient?", "expected_source": "03-scale-ai.md"}
 {"question": "Combien une entreprise doit-elle verser pour un stage Mitacs Accélération?", "expected_source": "04-mitacs-acceleration.md"}
 {"question": "Combien de temps dure un stage Accélération?", "expected_source": "04-mitacs-acceleration.md"}
 {"question": "Qui peut être stagiaire dans le programme Accélération de Mitacs?", "expected_source": "04-mitacs-acceleration.md"}
 {"question": "How much funding does a Mitacs Accelerate internship provide?", "expected_source": "04-mitacs-acceleration.md"}
 {"question": "Comment un étudiant peut-il faire de la recherche dans une entreprise pendant quelques mois?", "expected_source": "04-mitacs-acceleration.md"}
+{"question": "Combien de temps dure l'évaluation d'une demande Accélération?", "expected_source": "04-mitacs-acceleration.md"}
+{"question": "Un stagiaire peut-il faire deux stages Accélération en même temps?", "expected_source": "04-mitacs-acceleration.md"}
+{"question": "What is the partner contribution in the Mitacs Accelerate postdoctoral model?", "expected_source": "04-mitacs-acceleration.md"}
 {"question": "Quels sont les trois secteurs du Fonds de recherche du Québec?", "expected_source": "05-fonds-recherche-quebec.md"}
 {"question": "Quand le Fonds de recherche du Québec a-t-il été constitué?", "expected_source": "05-fonds-recherche-quebec.md"}
 {"question": "Quel organisme public finance la recherche en santé et en culture au Québec?", "expected_source": "05-fonds-recherche-quebec.md"}
 {"question": "Which agency is led by Quebec's chief scientist?", "expected_source": "05-fonds-recherche-quebec.md"}
+{"question": "Qui dirige le Fonds de recherche du Québec?", "expected_source": "05-fonds-recherche-quebec.md"}
+{"question": "Comment les travaux financés obtiennent-ils un identifiant permanent?", "expected_source": "05-fonds-recherche-quebec.md"}
+{"question": "Quel organisme encadre la conduite responsable en recherche au Québec?", "expected_source": "05-fonds-recherche-quebec.md"}
+{"question": "Which FRQ sector supports research on climate and biodiversity?", "expected_source": "05-fonds-recherche-quebec.md"}
 {"question": "Quel montant maximal offre le Programme d'intégration de la génomique?", "expected_source": "06-genome-quebec.md"}
 {"question": "Quel cofinancement le Programme IG de Génome Québec exige-t-il?", "expected_source": "06-genome-quebec.md"}
 {"question": "Quand Génome Québec a-t-il été fondé?", "expected_source": "06-genome-quebec.md"}
 {"question": "Un hôpital et une entreprise peuvent-ils obtenir de l'argent pour utiliser l'ADN dans un projet de santé?", "expected_source": "06-genome-quebec.md"}
+{"question": "Combien de temps dure un projet du Programme IG?", "expected_source": "06-genome-quebec.md"}
+{"question": "Quel niveau de maturité technologique le Programme IG exige-t-il pour un projet en entreprise?", "expected_source": "06-genome-quebec.md"}
+{"question": "What was the 2026 application deadline for the Génome Québec integration program?", "expected_source": "06-genome-quebec.md"}
+{"question": "Une fondation qui donne seulement de l'argent peut-elle être le partenaire non universitaire?", "expected_source": "06-genome-quebec.md"}
 {"question": "Quelle est la cible de financement de l'initiative grand V?", "expected_source": "07-investissement-quebec.md"}
 {"question": "Combien de mandats d'accompagnement technologique les experts en innovation ont-ils réalisés depuis 2016?", "expected_source": "07-investissement-quebec.md"}
 {"question": "How much did productivity increase for companies supported by Investissement Québec?", "expected_source": "07-investissement-quebec.md"}
 {"question": "Quelle société d'État aide une usine à financer des robots pour être plus productive?", "expected_source": "07-investissement-quebec.md"}
+{"question": "Quand l'initiative grand V a-t-elle été lancée?", "expected_source": "07-investissement-quebec.md"}
+{"question": "Combien de financement Investissement Québec a-t-elle octroyé pour la productivité depuis 2016?", "expected_source": "07-investissement-quebec.md"}
+{"question": "Quelle filiale accompagne les entreprises québécoises à l'exportation?", "expected_source": "07-investissement-quebec.md"}
+{"question": "Qui administre le Programme Innovation du ministère de l'Économie?", "expected_source": "07-investissement-quebec.md"}
 {"question": "Quelles sociétés de valorisation Axelys a-t-elle remplacées?", "expected_source": "08-axelys.md"}
 {"question": "Combien de transferts Axelys a-t-elle réalisés en 2024-2025?", "expected_source": "08-axelys.md"}
 {"question": "Quel organisme aide les universités québécoises à commercialiser leurs découvertes?", "expected_source": "08-axelys.md"}
+{"question": "Quand Axelys est-elle entrée en activité?", "expected_source": "08-axelys.md"}
+{"question": "How many spin-off companies did Axelys help create in 2024-2025?", "expected_source": "08-axelys.md"}
